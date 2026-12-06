@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.items-processor-tmp/
+zip/
+3D model.glb
+BG EFFECT.mp3
+BG EFFECT 2.mp3
+click.mp3
+logo.png
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

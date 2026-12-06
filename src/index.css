@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+
+  --color-obsidian: #050505;
+  --color-obsidian-2: #0a0a0a;
+  --color-card: #111111;
+  --color-acid: #c5ff00;
+  --color-muted: #a1a1aa;
+  --color-hairline: #292929;
+}
+
+@layer base {
+  html {
+    background-color: #050505;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #050505;
+    color: #ffffff;
+    overflow-x: clip;
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid #c5ff00;
+    outline-offset: 2px;
+  }
+}
+
+/* Lenis smooth scroll integration */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Reusable premium translucent dark glass surfaces */
+.useless-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 22, 22, 0.78) 0%,
+    rgba(10, 10, 10, 0.86) 100%
+  );
+  border: 1px solid rgba(197, 255, 0, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+.useless-glass-hover {
+  transition:
+    border-color 0.25s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    background 0.25s ease;
+}
+
+.useless-glass-hover:hover {
+  border-color: rgba(197, 255, 0, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(197, 255, 0, 0.2),
+    0 22px 48px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(197, 255, 0, 0.08);
+}
+
+/* Static film-grain texture (zero per-frame cost) */
+.useless-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: screen;
+}
+
+/* Marquee animation (pauses cleanly on hover) */
+@keyframes useless-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.useless-marquee-track {
+  animation: useless-marquee 34s linear infinite;
+}
+
+.useless-marquee-wrap:hover .useless-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Custom hairline scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #292929;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c5ff00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .useless-marquee-track {
+    animation: none;
+  }
+}

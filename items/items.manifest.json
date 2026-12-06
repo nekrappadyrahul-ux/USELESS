@@ -1,0 +1,129 @@
+{
+  "P1": {
+    "name": "Single Lens Glass™",
+    "price": 3999,
+    "originalPrice": 5999,
+    "discountLabel": "33% OFF",
+    "currency": "INR",
+    "badge": "NEW",
+    "category": "Fashion & Accessories",
+    "departmentId": "fashion-accessories",
+    "subcategory": "Wearable Accessories",
+    "summary": "See more. Carry less.",
+    "description": "See more. Carry less.\nUltra Lightweight\nAnti-glare Lens\n100% UV Protection\nPremium Quality • Trusted Brand • Modern Design",
+    "specs": [
+      { "label": "Weight", "value": "Ultra Lightweight" },
+      { "label": "Optics", "value": "Anti-glare Lens" },
+      { "label": "UV Rating", "value": "100% UV Protection" },
+      { "label": "Design", "value": "Modern Single-Frame Monocle Eyewear" }
+    ],
+    "supplier": "Useless Company Private Limited",
+    "premium": true,
+    "cutoutMode": "white-bg"
+  },
+  "P2": {
+    "name": "Pedal-Powered Wheelchair",
+    "price": 24999,
+    "originalPrice": 49999,
+    "discountLabel": "50% OFF",
+    "currency": "INR",
+    "badge": "BESTSELLER",
+    "category": "Sports & Fitness",
+    "departmentId": "sports-fitness",
+    "subcategory": "Fitness Equipment",
+    "summary": "Because rolling is too mainstream. Now pedal your way to freedom!",
+    "description": "Live. Move. Pedal!\nBecause rolling is too mainstream. Now pedal your way to freedom!\nPedal Drive System • Ultra Light (Probably) • Infinite Motivation",
+    "specs": [
+      { "label": "Drive", "value": "Pedal Drive System" },
+      { "label": "Weight Class", "value": "Ultra Light (Probably)" },
+      { "label": "Endurance", "value": "Infinite Motivation" }
+    ],
+    "premium": false,
+    "preferredPhoto": "P2..jpg",
+    "cutoutMode": "white-bg"
+  },
+  "P3": {
+    "name": "Roadside Air Conditioner",
+    "price": 39999,
+    "originalPrice": 59999,
+    "discountLabel": "33% OFF",
+    "currency": "INR",
+    "badge": "LIMITED EDITION",
+    "category": "Home Appliances",
+    "departmentId": "home-appliances",
+    "subcategory": "Cooling Appliances",
+    "summary": "Cool air. Anywhere. Even on the road.",
+    "description": "Cool air. Anywhere. Even on the road.\nMobile cooling unit\nSolar powered\nMakes no sense",
+    "specs": [
+      { "label": "Type", "value": "Mobile cooling unit" },
+      { "label": "Power Source", "value": "Solar powered" },
+      { "label": "Logic", "value": "Makes no sense" }
+    ],
+    "premium": false,
+    "cutoutMode": "scene-soft"
+  },
+  "P4": {
+    "name": "Wheeled Crutches",
+    "price": 12999,
+    "originalPrice": 19999,
+    "discountLabel": "35% OFF",
+    "currency": "INR",
+    "badge": "TRENDING",
+    "category": "Sports & Fitness",
+    "departmentId": "sports-fitness",
+    "subcategory": "Training Accessories",
+    "summary": "Walk? No. Roll. For the people who want support with style and wheels.",
+    "description": "Walk? No. Roll.\nFor the people who want support with style and wheels.\nSmooth rolling support\nAdjustable height\nZero balance issues",
+    "specs": [
+      { "label": "Mobility", "value": "Smooth rolling support" },
+      { "label": "Fit", "value": "Adjustable height" },
+      { "label": "Stability", "value": "Zero balance issues" }
+    ],
+    "premium": false,
+    "cutoutMode": "white-bg"
+  },
+  "P5": {
+    "name": "The Serpentine",
+    "price": 19999,
+    "originalPrice": 24999,
+    "discountLabel": "Save ₹5,000",
+    "currency": "INR",
+    "badge": "PREMIUM QUALITY",
+    "category": "Furniture & Home Decor",
+    "departmentId": "furniture-decor",
+    "subcategory": "Bedroom Accessories",
+    "summary": "S-Shape Designer Bed. Sleep in Style. Live in Design.",
+    "description": "The Serpentine — S-Shape Designer Bed.\nSleep in Style. Live in Design.\nUnique S-Shape Design: A fresh take on modern comfort\nPremium Wooden Frame: Strong. Durable. Timeless.\nUltra-Comfort Mattress: Soft & Supportive\nPerfect for Modern Homes: A statement piece for your space\nA Perfect Blend of Creativity, Comfort and Elegance.",
+    "specs": [
+      { "label": "Profile", "value": "Unique S-Shape Design" },
+      { "label": "Frame", "value": "Premium Wooden Frame" },
+      { "label": "Mattress", "value": "Ultra-Comfort Mattress" },
+      { "label": "Warranty", "value": "1 Year Warranty" },
+      { "label": "Delivery", "value": "Free Delivery" }
+    ],
+    "premium": false,
+    "cutoutMode": "scene-soft"
+  },
+  "P6": {
+    "name": "Useless 360° Plate Fan™",
+    "price": 3999,
+    "originalPrice": 5999,
+    "discountLabel": "33% OFF",
+    "currency": "INR",
+    "badge": "NEW",
+    "category": "Home Appliances",
+    "departmentId": "home-appliances",
+    "subcategory": "Fans",
+    "summary": "A Complete New Air Experience. No Blades. No Noise. Just Fresh Air.",
+    "description": "A Complete New Air Experience.\n360° Rotation • Ultra Silent • High Air Flow • Premium Build\nNo Blades. No Noise. Just Fresh Air.\nLifetime Durability • Trusted Brand • Energy Saver",
+    "specs": [
+      { "label": "Motion", "value": "360° Rotation" },
+      { "label": "Acoustics", "value": "Ultra Silent" },
+      { "label": "Airflow", "value": "High Air Flow (No Blades)" },
+      { "label": "Durability", "value": "Lifetime Durability" }
+    ],
+    "supplier": "Useless Innovations Pvt. Ltd.",
+    "premium": false,
+    "cutoutMode": "white-bg"
+  }
+}

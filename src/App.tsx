@@ -19,8 +19,6 @@ import { CustomerReviews } from './components/CustomerReviews';
 import { CartDrawer } from './components/CartDrawer';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { Footer } from './components/Footer';
-import { PersistentMascot } from './components/mascot/PersistentMascot';
-import { mascotBus } from './components/mascot/mascotBus';
 import { RightScrollArtifact } from './components/RightScrollArtifact';
 import { QuickSearchModal } from './components/QuickSearchModal';
 import { PaperConfetti } from './components/PaperConfetti';
@@ -84,7 +82,18 @@ class SectionErrorBoundary extends Component<
 }
 
 export function App() {
-  const { route, navigate: rawNavigate, isDeepLink } = useAppRouter();
+  const lenisRef = useRef<Lenis | null>(null);
+  const restoreScrollPosition = useCallback((y: number) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(y, { immediate: true });
+    } else {
+      window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+    }
+  }, []);
+
+  const { route, navigate: rawNavigate, goBack, isDeepLink } = useAppRouter(
+    restoreScrollPosition
+  );
   const isCartOpen = useStore((s) => s.isCartDrawerOpen);
   const isWishlistOpen = useStore((s) => s.isWishlistDrawerOpen);
 
@@ -92,20 +101,17 @@ export function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [curtainActive, setCurtainActive] = useState(false);
 
-  const lenisRef = useRef<Lenis | null>(null);
   const scrollProgressRef = useRef(0);
   const topProgressBarRef = useRef<HTMLDivElement>(null);
 
+  // Never skip Landing Page 1 on mobile or reduced-motion; only skip for explicit deep links or repeat session view
   const [showIntro, setShowIntro] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
     const seen = sessionStorage.getItem('useless_intro_seen') === '1';
     const isDirectDeepLink =
       window.location.pathname !== '/' ||
       Boolean(window.location.hash && window.location.hash !== '#hero');
-    return !reduced && !seen && !isDirectDeepLink;
+    return !seen && !isDirectDeepLink;
   });
 
   useEffect(() => {
@@ -115,7 +121,7 @@ export function App() {
     }
   }, [isDeepLink, showIntro]);
 
-  // Smooth curtain transition when switching top-level routes
+  // Smooth curtain transition when switching top-level routes (preserve scroll restoration on back)
   const navigate = useCallback(
     (to: string) => {
       const reduced = window.matchMedia(
@@ -123,15 +129,15 @@ export function App() {
       ).matches;
       const targetPath = to.split('#')[0] || '/';
       const currentPath = window.location.pathname || '/';
-      if (reduced || targetPath === currentPath) {
+      if (reduced || targetPath === currentPath || targetPath.startsWith('/product/')) {
         rawNavigate(to);
         return;
       }
       setCurtainActive(true);
       window.setTimeout(() => {
         rawNavigate(to);
-        window.setTimeout(() => setCurtainActive(false), 260);
-      }, 220);
+        window.setTimeout(() => setCurtainActive(false), 220);
+      }, 180);
     },
     [rawNavigate]
   );
@@ -266,10 +272,6 @@ export function App() {
         if (buffer === 'nothing') {
           buffer = '';
           window.dispatchEvent(new CustomEvent('useless:paper-confetti'));
-          mascotBus.emit('celebrate', {
-            durationMs: 3200,
-            label: 'You typed NOTHING. Paper rain unlocked.',
-          });
         }
       }
     };
@@ -329,7 +331,6 @@ export function App() {
       {bootReady && !showIntro && (
         <RightScrollArtifact scrollProgressRef={scrollProgressRef} />
       )}
-      {bootReady && !showIntro && <PersistentMascot routeView={route.view} />}
 
       <Navbar
         route={route}
@@ -360,12 +361,6 @@ export function App() {
                 onOpenProduct={(p) => navigate(`/product/${p.id}`)}
               />
 
-              <SectionErrorBoundary label="3D VAULT">
-                <ThreeDVaultSection
-                  onOpenProduct={(p) => navigate(`/product/${p.id}`)}
-                />
-              </SectionErrorBoundary>
-
               <SectionErrorBoundary label="WORLD SECTION">
                 <WorldSection />
               </SectionErrorBoundary>
@@ -374,6 +369,14 @@ export function App() {
               <UselessExperience />
               <CustomerReviews />
             </>
+          )}
+
+          {route.view === '3d-view' && (
+            <SectionErrorBoundary label="3D VIEW">
+              <ThreeDVaultSection
+                onOpenProduct={(p) => navigate(`/product/${p.id}`)}
+              />
+            </SectionErrorBoundary>
           )}
 
           {route.view === 'marketplace' && (
@@ -404,7 +407,11 @@ export function App() {
           )}
 
           {route.view === 'product' && activeProduct && (
-            <ProductDetailView product={activeProduct} onNavigate={navigate} />
+            <ProductDetailView
+              product={activeProduct}
+              onNavigate={navigate}
+              onBack={() => goBack('/#marketplace')}
+            />
           )}
 
           {route.view === 'wishlist' && <WishlistPage onNavigate={navigate} />}

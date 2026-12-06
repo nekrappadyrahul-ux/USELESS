@@ -28,11 +28,13 @@ const LazyProductExperienceCanvas = lazy(() =>
 interface ProductDetailViewProps {
   product: Product;
   onNavigate: (to: string) => void;
+  onBack: () => void;
 }
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   product,
   onNavigate,
+  onBack,
 }) => {
   const addToCart = useStore((s) => s.addToCart);
   const toggleWishlist = useStore((s) => s.toggleWishlist);
@@ -155,12 +157,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             type="button"
             onClick={() => {
               void soundSystem.playClick();
-              onNavigate(`/department/${product.departmentId}`);
+              onBack();
             }}
-            className="inline-flex items-center gap-2 border border-[#292929] bg-[#0A0A0A] px-4 py-2 font-display text-xs font-medium uppercase tracking-[0.14em] text-white transition-colors hover:border-[#C5FF00] hover:text-[#C5FF00] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#C5FF00]/45 bg-[#0A0A0A] px-4 py-2 font-display text-xs font-medium uppercase tracking-[0.14em] text-white transition-colors hover:border-[#C5FF00] hover:text-[#C5FF00] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Shopping
+            Back
           </button>
         </div>
 

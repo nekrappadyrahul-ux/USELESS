@@ -152,30 +152,26 @@ export const ThreeDVaultSection: React.FC<ThreeDVaultSectionProps> = ({
 
   return (
     <section
-      id="3d-vault"
-      className="relative border-t border-[#292929] bg-[#050505]/72 py-20 backdrop-blur-[2px] sm:py-28"
+      id="3d-view"
+      className="relative min-h-screen border-t border-[#292929] bg-[#050505]/72 pt-24 pb-20 backdrop-blur-[2px]"
     >
-      {/* Preserved legacy section anchor */}
-      <div id="featured-3d" className="scroll-mt-24" />
-
       <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#C5FF00]">
               <span className="h-1.5 w-1.5 bg-[#C5FF00]" />
-              02 // THE 3D SHOWROOM VAULT
+              3D VIEW // INTERACTIVE PRODUCT SHOWROOM
             </span>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
-              Walk the{' '}
+              Explore{' '}
               <span className="font-serif-editorial italic font-normal text-[#C5FF00]">
-                Absurdity Shelf.
+                3D Artifacts.
               </span>
             </h2>
           </div>
 
           <p className="max-w-md font-mono text-xs uppercase tracking-[0.15em] text-[#A1A1AA]">
-            DRAG OR USE ARROWS TO WALK • CLICK ANY EXHIBIT FOR 2.5D/3D CLOSER
-            LOOK • SINGLE LENS GLASS™ FLAGSHIP SPOTLIGHTED FIRST
+            DRAG OR USE ARROWS TO BROWSE • CLICK ANY EXHIBIT FOR CLOSER LOOK
           </p>
         </div>
 

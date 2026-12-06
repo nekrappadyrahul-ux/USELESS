@@ -32,7 +32,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </p>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-[#A1A1AA]">
               Useless Company Private Limited manufactures luxury-grade
-              unnecessary inventions across 12 departments with aerospace
+              unnecessary inventions across 6 curated departments with aerospace
               tolerances and zero practical return on investment.
             </p>
           </div>
@@ -60,7 +60,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => go('/marketplace')}
                   className="font-mono text-[#C5FF00] hover:underline cursor-pointer"
                 >
-                  View All 12 Departments →
+                  Open Full Shop →
                 </button>
               </li>
             </ul>
@@ -87,16 +87,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => go('/marketplace')}
                   className="hover:text-[#C5FF00] transition-colors cursor-pointer"
                 >
-                  Marketplace
+                  Shop
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => go('/#featured-3d')}
+                  onClick={() => go('/3d-view')}
                   className="hover:text-[#C5FF00] transition-colors cursor-pointer"
                 >
-                  3D Vault
+                  3D View
                 </button>
               </li>
               <li>

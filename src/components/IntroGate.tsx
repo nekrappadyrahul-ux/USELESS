@@ -401,10 +401,7 @@ export const IntroGate: React.FC<IntroGateProps> = ({ onComplete }) => {
   const [statCounts, setStatCounts] = useState({ depts: 0, skus: 0 });
   const [isExiting, setIsExiting] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
-  const [stage3Ready, setStage3Ready] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+  const [stage3Ready, setStage3Ready] = useState(false);
   const [ctaAdded, setCtaAdded] = useState(false);
   const [soundState, setSoundState] = useState(() => soundSystem.getState());
 
@@ -477,19 +474,21 @@ export const IntroGate: React.FC<IntroGateProps> = ({ onComplete }) => {
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const initW = Math.max(1, host.clientWidth || window.innerWidth);
+    const initH = Math.max(1, host.clientHeight || window.innerHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setSize(initW, initH);
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       46,
-      host.clientWidth / Math.max(1, host.clientHeight),
+      initW / initH,
       0.1,
       50
     );
-    camera.position.set(0, 0.2, 4.1);
+    camera.position.set(0, 0.2, initW < 640 ? 5.2 : 4.1);
 
     const { posTrolley, posBasket, posBag, posScatter, roleAttr, seedAttr } =
       buildIntroGeometries(particleCount);
@@ -783,7 +782,7 @@ export const IntroGate: React.FC<IntroGateProps> = ({ onComplete }) => {
       {/* HUD Typography & Controls */}
       <div
         ref={uiRef}
-        className="relative z-20 flex h-full flex-col justify-between p-8 sm:p-12"
+        className="relative z-20 flex h-full flex-col justify-between p-5 sm:p-10 lg:p-12"
       >
         {/* Top Row: Top-left Headline + Technical Callouts */}
         <div className="flex flex-wrap items-start justify-between gap-6">

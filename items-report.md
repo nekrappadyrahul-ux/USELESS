@@ -1,6 +1,6 @@
 # USELESS® — Items Pipeline & Missing Data Report
 
-Generated: 2026-12-06T06:44:41.042Z
+Generated: 2026-12-06T09:07:57.125Z
 
 ## 1. Real Products Discovered in `/items` (6 paired)
 
@@ -14,7 +14,6 @@ Generated: 2026-12-06T06:44:41.042Z
 ## 2. Missing Fields & Pairing Notes
 
 - **P1**: Description file `P1D.png` is a raster poster PNG; structured verbatim fields loaded from `items/items.manifest.json`. Missing fields not present on poster: `stockLeft`, `stockTotal`.
-- **P2**: Multiple photo files found (P2..jpg, P2.jpg); selected `P2..jpg`.
 - **P2**: Description file `P2D.png` is a raster poster PNG; structured verbatim fields loaded from `items/items.manifest.json`. Missing fields not present on poster: `stockLeft`, `stockTotal`, `supplier`.
 - **P3**: Description file `P3D.png` is a raster poster PNG; structured verbatim fields loaded from `items/items.manifest.json`. Missing fields not present on poster: `stockLeft`, `stockTotal`, `supplier`.
 - **P4**: Description file `P4D.png` is a raster poster PNG; structured verbatim fields loaded from `items/items.manifest.json`. Missing fields not present on poster: `stockLeft`, `stockTotal`, `supplier`.

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { DEPARTMENTS, getDepartmentById } from '../data/departments';
 import {
+  PREMIUM_PRODUCTS,
   PRODUCTS,
   Product,
   ProductTypeTag,
@@ -178,13 +179,6 @@ export const Marketplace: React.FC<MarketplaceProps> = ({
     onNavigate(deptId === 'all' ? '/marketplace' : `/department/${deptId}`);
   };
 
-  const homepageFeatured = useMemo(() => {
-    const ids = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'USL-001'];
-    return ids
-      .map((id) => PRODUCTS.find((p) => p.id === id))
-      .filter((p): p is Product => Boolean(p));
-  }, []);
-
   const clearAllFilters = () => {
     setSearchQuery('');
     setSelectedDepartment('all');
@@ -267,9 +261,9 @@ export const Marketplace: React.FC<MarketplaceProps> = ({
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
               SHOWING{' '}
               <strong className="text-white">
-                {standalone ? filteredProducts.length : homepageFeatured.length}
+                {standalone ? filteredProducts.length : PREMIUM_PRODUCTS.length}
               </strong>{' '}
-              OF {PRODUCTS.length} UNNECESSARY INVENTIONS
+              CURATED ARTIFACTS
             </span>
           </div>
 
@@ -293,7 +287,7 @@ export const Marketplace: React.FC<MarketplaceProps> = ({
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
             {activeDept
               ? `${activeDept.tagline} ${activeDept.description}`
-              : 'Thousands of unnecessary innovations across 12 full departments. One completely unnecessary destination with unique interactive 3D experiences per product.'}
+              : 'Thousands of unnecessary innovations across 6 curated departments. One completely unnecessary destination with unique interactive 3D experiences per product.'}
           </p>
         </motion.div>
 
@@ -305,35 +299,26 @@ export const Marketplace: React.FC<MarketplaceProps> = ({
           />
         ) : null}
 
-        {/* Homepage Curated View: 7 Featured Premium Products Only */}
+        {/* Homepage Curated View: Selected Premium Products Only (Compact Grid) */}
         {!standalone ? (
           <div id="marketplace-catalogue" className="scroll-mt-24">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-t border-[#292929] pt-12">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t border-[#292929] pt-10">
               <div>
-                <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF00]">
-                  CURATED FLAGSHIPS // 07 FEATURED ARTIFACTS
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#C5FF00]">
+                  CURATED FLAGSHIPS // PREMIUM SELECTION
                 </span>
-                <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
+                <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   PREMIUM PRODUCTS
                 </h3>
-                <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
-                  Seven signature inventions led by Single Lens Glass™ (P1).
-                  Browse any department above or open the complete {PRODUCTS.length}-item
-                  collection.
-                </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('/marketplace')}
-                className="inline-flex items-center gap-2 bg-[#C5FF00] px-5 py-3 font-display text-xs font-bold uppercase tracking-[0.16em] text-[#050505] transition-colors hover:bg-white cursor-pointer"
-              >
-                Explore Full Collection ({PRODUCTS.length})
-                <ChevronRight className="h-4 w-4" />
-              </button>
+              <p className="max-w-md text-xs text-[#A1A1AA]">
+                Signature useless creations. Browse all categories via the{' '}
+                <strong className="text-white">Shop</strong> menu above.
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
-              {homepageFeatured.map((product, index) => (
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              {PREMIUM_PRODUCTS.map((product, index) => (
                 <ProductCard
                   key={product.id}
                   product={product}
@@ -344,26 +329,6 @@ export const Marketplace: React.FC<MarketplaceProps> = ({
                   onAddToCart={(p) => addToCart(p, 1)}
                 />
               ))}
-
-              {/* 8th Grid Slot: View All Products Card */}
-              <button
-                type="button"
-                onClick={() => onNavigate('/marketplace')}
-                className="useless-glass useless-glass-hover group flex min-h-[280px] flex-col items-center justify-center rounded-sm p-6 text-center cursor-pointer"
-              >
-                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#C5FF00]">
-                  COMPLETE ARCHIVE
-                </span>
-                <span className="mt-3 font-serif-editorial text-2xl text-white group-hover:text-[#C5FF00] sm:text-3xl">
-                  View All {PRODUCTS.length} Products
-                </span>
-                <span className="mt-2 text-xs text-[#A1A1AA]">
-                  Filter across all 12 departments &amp; price tiers
-                </span>
-                <span className="mt-5 inline-flex items-center gap-1.5 border border-[#C5FF00]/60 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C5FF00] group-hover:bg-[#C5FF00] group-hover:text-[#050505]">
-                  OPEN MARKETPLACE →
-                </span>
-              </button>
             </div>
           </div>
         ) : (
@@ -378,7 +343,7 @@ export const Marketplace: React.FC<MarketplaceProps> = ({
                 className="flex w-full items-center justify-between border border-[#292929] bg-[#0A0A0A] px-4 py-3 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white"
               >
                 <span>
-                  Department: {activeDept ? activeDept.name : 'All 12 Sectors'}
+                  Department: {activeDept ? activeDept.name : 'All 6 Sectors'}
                 </span>
                 <ChevronDown
                   className={`h-4 w-4 text-[#C5FF00] transition-transform ${
@@ -773,7 +738,7 @@ export const Marketplace: React.FC<MarketplaceProps> = ({
               </h3>
               <p className="mt-2 max-w-md text-sm text-[#A1A1AA]">
                 Remarkably, you filtered {PRODUCTS.length} items down to
-                absolute zero. Reset filters to explore all 12 departments.
+                absolute zero. Reset filters to explore all 6 departments.
               </p>
               <button
                 type="button"

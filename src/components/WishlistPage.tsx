@@ -58,7 +58,7 @@ export const WishlistPage: React.FC<WishlistPageProps> = ({ onNavigate }) => {
               Your wishlist is currently empty.
             </h2>
             <p className="mt-2 text-sm text-[#A1A1AA]">
-              Save impossible gadgets across our 12 departments and return
+              Save impossible gadgets across our 6 departments and return
               anytime.
             </p>
             <button

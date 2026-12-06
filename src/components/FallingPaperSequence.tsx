@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { soundSystem } from '../audio/soundSystem';
+import { FlowStage, ScrollFlowNetwork } from './ScrollFlowNetwork';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,110 +25,101 @@ const getFrameSrc = (index: number): string => {
   return `/frames/ezgif-frame-${num}.jpg`;
 };
 
-interface ScrollStage {
-  code: string;
-  title: string;
-  caption: string;
-  sub: string;
-  cueGlow: string;
-  Icon: React.ComponentType<{ className?: string }>;
-}
-
-const SCROLL_STAGES: ScrollStage[] = [
+const SCROLL_STAGES: FlowStage[] = [
   {
     code: 'STAGE 01 — THE ARRIVAL',
-    title: 'WELCOME TO THE DEPARTMENT OF NOTHING.',
+    shortLabel: 'Arrival',
     caption: 'WELCOME TO THE DEPARTMENT OF NOTHING.',
     sub: 'Step inside Useless Company Private Limited, where engineering begins after purpose ends.',
-    cueGlow: 'rgba(197,255,0,0.12)',
+    cueGlow: 'rgba(197,255,0,0.08)',
     Icon: Sparkles,
   },
   {
     code: 'STAGE 02 — THE IDEA',
-    title: 'WE INVENT WHAT THE WORLD NEVER ASKED FOR.',
+    shortLabel: 'Idea',
     caption: 'WE INVENT WHAT THE WORLD NEVER ASKED FOR.',
     sub: 'Born from Problem Statement 06 to celebrate unrequested brilliance.',
-    cueGlow: 'rgba(255,255,255,0.08)',
+    cueGlow: 'rgba(255,255,255,0.06)',
     Icon: Zap,
   },
   {
     code: 'STAGE 03 — ELECTRONICS',
-    title: 'TECHNOLOGY WITHOUT A REASON.',
+    shortLabel: 'Electronics',
     caption: 'TECHNOLOGY WITHOUT A REASON.',
     sub: 'Micro-machined circuitry delivering zero productive output with maximal poise.',
-    cueGlow: 'rgba(197,255,0,0.14)',
+    cueGlow: 'rgba(197,255,0,0.09)',
     Icon: Cpu,
   },
   {
     code: 'STAGE 04 — HOME APPLIANCES',
-    title: 'MAKING EVERYDAY LIFE UNNECESSARILY COMPLICATED.',
+    shortLabel: 'Appliances',
     caption: 'MAKING EVERYDAY LIFE UNNECESSARILY COMPLICATED.',
     sub: 'Bladeless plate fans and roadside thermal rigs calibrated for domestic confusion.',
-    cueGlow: 'rgba(163,230,53,0.12)',
+    cueGlow: 'rgba(163,230,53,0.08)',
     Icon: Fan,
   },
   {
     code: 'STAGE 05 — FASHION',
-    title: 'DRESSED FOR ABSOLUTELY NO OCCASION.',
+    shortLabel: 'Fashion',
     caption: 'DRESSED FOR ABSOLUTELY NO OCCASION.',
     sub: 'Single Lens Glass™ eyewear crafted for asymmetrical confidence.',
-    cueGlow: 'rgba(197,255,0,0.16)',
+    cueGlow: 'rgba(197,255,0,0.1)',
     Icon: Shirt,
   },
   {
     code: 'STAGE 06 — FOOD',
-    title: 'TASTE THE IMPOSSIBLE. QUESTION EVERYTHING.',
+    shortLabel: 'Food',
     caption: 'TASTE THE IMPOSSIBLE. QUESTION EVERYTHING.',
     sub: 'Culinary paradoxes bottled and sealed in obsidian glass.',
-    cueGlow: 'rgba(255,255,255,0.10)',
+    cueGlow: 'rgba(255,255,255,0.07)',
     Icon: Utensils,
   },
   {
     code: 'STAGE 07 — IMPOSSIBLE INVENTIONS',
-    title: 'IF IT MAKES NO SENSE, IT BELONGS HERE.',
+    shortLabel: 'Inventions',
     caption: 'IF IT MAKES NO SENSE, IT BELONGS HERE.',
     sub: 'Pedal-powered wheelchairs and wheeled crutches redefining lateral gravity.',
-    cueGlow: 'rgba(197,255,0,0.15)',
+    cueGlow: 'rgba(197,255,0,0.09)',
     Icon: Layers,
   },
   {
     code: 'STAGE 08 — ENGINEERING',
-    title: 'WE BROKE THE RULES OF PRACTICALITY.',
+    shortLabel: 'Engineering',
     caption: 'WE BROKE THE RULES OF PRACTICALITY.',
     sub: 'Aerospace tolerances applied strictly to 90-degree square wheels.',
-    cueGlow: 'rgba(163,230,53,0.14)',
+    cueGlow: 'rgba(163,230,53,0.08)',
     Icon: Wrench,
   },
   {
     code: 'STAGE 09 — PREMIUM COLLECTION',
-    title: 'LUXURY HAS NEVER BEEN THIS UNNECESSARY.',
+    shortLabel: 'Premium',
     caption: 'LUXURY HAS NEVER BEEN THIS UNNECESSARY.',
     sub: 'Museum-grade finishes reserved for objects nobody requested.',
-    cueGlow: 'rgba(197,255,0,0.18)',
+    cueGlow: 'rgba(197,255,0,0.11)',
     Icon: Gem,
   },
   {
     code: 'STAGE 10 — PRODUCT DISCOVERY',
-    title: 'FIND SOMETHING YOU NEVER NEEDED.',
+    shortLabel: 'Discovery',
     caption: 'FIND SOMETHING YOU NEVER NEEDED.',
-    sub: 'Explore twelve specialized divisions across the Department of Nothing.',
-    cueGlow: 'rgba(255,255,255,0.09)',
+    sub: 'Explore six curated divisions across the Department of Nothing.',
+    cueGlow: 'rgba(255,255,255,0.06)',
     Icon: Compass,
   },
   {
     code: 'STAGE 11 — THE EXPERIENCE',
-    title: 'EVERY PURCHASE IS A QUESTIONABLE DECISION.',
+    shortLabel: 'Experience',
     caption: 'EVERY PURCHASE IS A QUESTIONABLE DECISION.',
-    sub: 'Inspect artifacts in real photography or enter the interactive 3D Vault.',
-    cueGlow: 'rgba(197,255,0,0.14)',
+    sub: 'Inspect artifacts in real photography or enter the interactive 3D View.',
+    cueGlow: 'rgba(197,255,0,0.09)',
     Icon: Sparkles,
   },
   {
     code: 'STAGE 12 — THE INVITATION',
-    title: 'EXPLORE NOTHING. OWN EVERYTHING.',
+    shortLabel: 'Invitation',
     caption: 'EXPLORE NOTHING. OWN EVERYTHING.',
     sub: 'Scroll below to enter the curated USELESS® marketplace.',
-    cueGlow: 'rgba(197,255,0,0.20)',
+    cueGlow: 'rgba(197,255,0,0.12)',
     Icon: ArrowDownRight,
   },
 ];
@@ -155,13 +147,7 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
   const [isFirstFrameReady, setIsFirstFrameReady] = useState<boolean>(false);
   const [activeFrameIndex, setActiveFrameIndex] = useState<number>(0);
   const [stageIndex, setStageIndex] = useState<number>(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
-
-  useEffect(() => {
-    setPrefersReducedMotion(
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  }, []);
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
 
   const drawFrame = (frameIndex: number) => {
     const canvas = canvasRef.current;
@@ -186,9 +172,9 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
     }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.75);
-    const displayWidth = canvas.clientWidth;
-    const displayHeight = canvas.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
+    const displayWidth = canvas.clientWidth || window.innerWidth;
+    const displayHeight = canvas.clientHeight || window.innerHeight;
     if (displayWidth === 0 || displayHeight === 0) return;
 
     const targetWidth = Math.floor(displayWidth * dpr);
@@ -220,6 +206,8 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
       offsetX = (canvas.width - drawW) * 0.5;
     }
 
+    // Subtle lift in contrast/brightness so individual falling papers stay crisp across devices
+    ctx.filter = 'contrast(1.12) brightness(1.12)';
     ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
     ctx.restore();
   };
@@ -283,23 +271,29 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
     };
 
     runPreload();
-
     return () => {
       isCancelled = true;
     };
   }, []);
 
-  // Unified GSAP ScrollTrigger + shared GSAP ticker (no competing rAF loop!)
+  // Unified GSAP ScrollTrigger + native scroll fallback so mobile, tablet & desktop always sync smoothly
   useEffect(() => {
-    if (prefersReducedMotion) {
-      targetFrameRef.current = 0;
-      currentFrameRef.current = 0;
-      drawFrame(0);
-      return;
-    }
-
     const triggerEl = containerRef.current;
     if (!triggerEl) return;
+
+    const applyProgress = (rawP: number) => {
+      const p = Math.max(0, Math.min(1, rawP));
+      targetFrameRef.current = p * (TOTAL_FRAMES - 1);
+      setScrollProgress(p);
+      const nextStage = Math.min(
+        SCROLL_STAGES.length - 1,
+        Math.floor(p * SCROLL_STAGES.length)
+      );
+      if (nextStage !== activeStageRef.current) {
+        activeStageRef.current = nextStage;
+        setStageIndex(nextStage);
+      }
+    };
 
     const st = ScrollTrigger.create({
       trigger: triggerEl,
@@ -307,19 +301,15 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
       end: 'bottom bottom',
       scrub: true,
       invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        const p = Math.max(0, Math.min(1, self.progress));
-        targetFrameRef.current = p * (TOTAL_FRAMES - 1);
-        const nextStage = Math.min(
-          SCROLL_STAGES.length - 1,
-          Math.floor(p * SCROLL_STAGES.length)
-        );
-        if (nextStage !== activeStageRef.current) {
-          activeStageRef.current = nextStage;
-          setStageIndex(nextStage);
-        }
-      },
+      onUpdate: (self) => applyProgress(self.progress),
     });
+
+    const onNativeScroll = () => {
+      const rect = triggerEl.getBoundingClientRect();
+      const maxScroll = Math.max(1, triggerEl.offsetHeight - window.innerHeight);
+      const scrolled = Math.max(0, -rect.top);
+      applyProgress(scrolled / maxScroll);
+    };
 
     const onTick = () => {
       if (document.hidden) return;
@@ -343,21 +333,32 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
     };
 
     gsap.ticker.add(onTick);
+    window.addEventListener('scroll', onNativeScroll, { passive: true });
 
     const handleResize = () => {
       drawFrame(lastDrawnFrameRef.current >= 0 ? lastDrawnFrameRef.current : 0);
+      ScrollTrigger.refresh();
     };
     window.addEventListener('resize', handleResize);
 
     return () => {
       st.kill();
       gsap.ticker.remove(onTick);
+      window.removeEventListener('scroll', onNativeScroll);
       window.removeEventListener('resize', handleResize);
     };
-  }, [prefersReducedMotion]);
+  }, []);
+
+  const handleSelectStage = (idx: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(1, el.offsetHeight - window.innerHeight);
+    const targetTop =
+      el.offsetTop + ((idx + 0.35) / SCROLL_STAGES.length) * maxScroll;
+    window.scrollTo({ top: targetTop, behavior: 'smooth' });
+  };
 
   const activeStage = SCROLL_STAGES[stageIndex];
-  const StageIcon = activeStage.Icon;
   const progressPct = Math.round(((activeFrameIndex + 1) / TOTAL_FRAMES) * 100);
 
   return (
@@ -365,11 +366,7 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
       ref={containerRef}
       id="hero"
       aria-label="USELESS Falling Corporate Papers Hero Sequence"
-      className={
-        prefersReducedMotion
-          ? 'relative h-screen w-full bg-[#050505]'
-          : 'relative h-[420vh] w-full bg-[#050505]'
-      }
+      className="relative h-[380vh] w-full bg-[#050505] sm:h-[420vh]"
     >
       {/* Pinned full-screen viewport */}
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050505]">
@@ -379,21 +376,21 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
           className="absolute inset-0 block h-full w-full bg-[#050505]"
         />
 
-        {/* Per-stage subtle atmospheric light cue */}
+        {/* Light vignette keeping individual falling papers clearly visible */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-all duration-500"
           style={{
-            background: `radial-gradient(circle at 75% 42%, ${activeStage.cueGlow} 0%, rgba(5,5,5,0.22) 45%, rgba(5,5,5,0.88) 100%)`,
+            background: `radial-gradient(circle at 68% 42%, ${activeStage.cueGlow} 0%, rgba(5,5,5,0.06) 52%, rgba(5,5,5,0.68) 100%)`,
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050505] via-[#050505]/55 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#050505]/80 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#050505]/70 to-transparent"
         />
 
         {!isFirstFrameReady && (
@@ -407,41 +404,41 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
           </div>
         )}
 
-        {/* Split Hero Composition: Left Primary Brand + Right 12-Stage Scrollytelling Caption */}
-        <div className="relative z-20 mx-auto flex h-full max-w-7xl flex-col justify-between px-5 pb-8 pt-24 sm:px-8 lg:px-12">
-          <div className="my-auto grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
-            {/* Preserved Left Brand Card */}
-            <div className="useless-glass rounded-sm p-5 sm:p-7 lg:col-span-6">
-              <div className="mb-3 flex flex-wrap items-center gap-3 text-[11px] font-medium uppercase tracking-[0.26em]">
+        {/* Responsive Liquid Amoeba Brand Core + 12-Node Connected Electrical Flow Map */}
+        <div className="relative z-20 mx-auto flex h-full max-w-7xl flex-col justify-between px-4 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-24 lg:px-12">
+          <div className="my-auto grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-8">
+            {/* Liquid Organic Amoeba Hero Container */}
+            <div className="useless-amoeba-glass relative p-7 sm:p-10 lg:col-span-6">
+              <div className="mb-2.5 flex flex-wrap items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.24em] sm:text-[11px]">
                 <span className="inline-flex items-center gap-1.5 text-[#C5FF00]">
                   <Sparkles className="h-3 w-3" />
                   USELESS®
                 </span>
-                <span className="text-[#292929]">/</span>
+                <span className="text-[#3f3f46]">/</span>
                 <span className="text-[#A1A1AA]">
                   Useless Company Private Limited
                 </span>
               </div>
 
-              <h1 className="font-display text-3xl font-bold leading-[1.02] tracking-tight text-white sm:text-5xl">
+              <h1 className="font-display text-2xl font-bold leading-[1.03] tracking-tight text-white sm:text-4xl lg:text-5xl">
                 THINGS YOU DON&apos;T NEED.
                 <br />
                 <span className="text-[#C5FF00]">THINGS YOU CAN&apos;T RESIST.</span>
               </h1>
 
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#A1A1AA]">
+              <p className="mt-3 max-w-md text-xs leading-relaxed text-[#A1A1AA] sm:mt-4 sm:text-sm">
                 Welcome to the future of absolutely nothing. Discover
                 extraordinary products that solve problems you never had.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     void soundSystem.playClick();
                     onExploreClick();
                   }}
-                  className="group inline-flex items-center gap-2 bg-[#C5FF00] px-5 py-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#050505] transition-colors hover:bg-white cursor-pointer"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#C5FF00] px-5 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-[#050505] transition-colors hover:bg-white sm:px-6 sm:py-3 sm:text-xs cursor-pointer"
                 >
                   EXPLORE NOTHING
                   <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -453,53 +450,26 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
                     void soundSystem.playClick();
                     onStoryClick();
                   }}
-                  className="inline-flex items-center gap-2 border border-[#292929] bg-[#0A0A0A]/90 px-5 py-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:border-[#C5FF00] hover:text-[#C5FF00] cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#C5FF00]/40 bg-[#0A0A0A]/80 px-5 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:border-[#C5FF00] hover:text-[#C5FF00] sm:px-6 sm:py-3 sm:text-xs cursor-pointer"
                 >
-                  DISCOVER OUR STORY
+                  RETURN / STORY
                 </button>
               </div>
             </div>
 
-            {/* Right-Side Single Active Stage Scrollytelling Caption (01 / 12) */}
-            <div className="lg:col-span-6 lg:pl-6">
-              <div
-                key={activeStage.code}
-                className="useless-glass rounded-sm p-5 transition-all duration-500 sm:p-7"
-                data-scroll-stage={stageIndex + 1}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#C5FF00]">
-                    <StageIcon className="h-3.5 w-3.5" />
-                    {activeStage.code}
-                  </span>
-                  <span className="font-mono text-[11px] font-bold tabular-nums text-white">
-                    {String(stageIndex + 1).padStart(2, '0')} /{' '}
-                    <span className="text-[#A1A1AA]">12</span>
-                  </span>
-                </div>
-
-                {/* Thin 01/12 chapter progress bar */}
-                <div className="mt-3 h-[2px] w-full bg-[#292929]">
-                  <div
-                    className="h-full bg-[#C5FF00] transition-all duration-300"
-                    style={{
-                      width: `${((stageIndex + 1) / SCROLL_STAGES.length) * 100}%`,
-                    }}
-                  />
-                </div>
-
-                <h2 className="mt-4 font-serif-editorial text-2xl leading-[1.08] tracking-tight text-white sm:text-3xl lg:text-4xl">
-                  {activeStage.caption}
-                </h2>
-                <p className="mt-3 text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
-                  {activeStage.sub}
-                </p>
-              </div>
+            {/* Right-Side 12-Node Connected Electrical Signal Flow Map */}
+            <div className="lg:col-span-6">
+              <ScrollFlowNetwork
+                stages={SCROLL_STAGES}
+                activeStageIndex={stageIndex}
+                progress={scrollProgress}
+                onSelectStage={handleSelectStage}
+              />
             </div>
           </div>
 
           {/* Bottom telemetry bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#292929]/70 pt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#292929]/70 pt-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#A1A1AA] sm:text-[11px]">
             <div className="flex items-center gap-4">
               <span>
                 SEQ{' '}
@@ -519,7 +489,7 @@ export const FallingPaperSequence: React.FC<FallingPaperSequenceProps> = ({
 
             <div className="flex items-center gap-2 text-[#C5FF00]">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#C5FF00]" />
-              <span>SCROLL THROUGH 12 CHAPTERS</span>
+              <span>SCROLL SIGNAL // 12 NODES</span>
             </div>
 
             <div className="hidden items-center gap-2 md:flex">

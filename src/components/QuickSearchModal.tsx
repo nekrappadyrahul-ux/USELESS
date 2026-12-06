@@ -72,7 +72,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 80 unnecessary products or 12 departments..."
+            placeholder="Search 80 unnecessary products or 6 departments..."
             aria-label="Quick search input"
             className="w-full bg-transparent text-sm text-white placeholder-[#A1A1AA] focus:outline-none"
           />

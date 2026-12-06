@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Box,
   ChevronDown,
   Heart,
-  Layers,
   Menu,
   Search,
   ShoppingBag,
@@ -25,11 +25,7 @@ interface NavbarProps {
 }
 
 const SECTION_LINKS = [
-  { label: 'Marketplace', hash: '#marketplace', id: 'marketplace' },
-  { label: '3D Vault', hash: '#3d-vault', id: '3d-vault' },
-  { label: 'World', hash: '#world', id: 'world' },
   { label: 'Philosophy', hash: '#philosophy', id: 'philosophy' },
-  { label: 'Metrics', hash: '#experience', id: 'experience' },
   { label: 'Reviews', hash: '#reviews', id: 'reviews' },
 ];
 
@@ -45,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const setWishlistDrawerOpen = useStore((s) => s.setWishlistDrawerOpen);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [deptDropdownOpen, setDeptDropdownOpen] = useState(false);
+  const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [soundState, setSoundState] = useState(() => soundSystem.getState());
 
@@ -55,10 +51,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  // Track active section on the home route
   useEffect(() => {
     if (route.view !== 'home') return;
-    const ids = ['hero', 'marketplace', '3d-vault', 'featured-3d', 'world', 'philosophy', 'experience', 'reviews'];
+    const ids = ['hero', 'marketplace', 'world', 'philosophy', 'experience', 'reviews'];
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -80,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleSectionClick = (hash: string) => {
     setMobileMenuOpen(false);
-    setDeptDropdownOpen(false);
+    setShopDropdownOpen(false);
     if (route.view !== 'home') {
       onNavigate(`/${hash}`);
     } else {
@@ -94,6 +89,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
+  const isShopActive =
+    route.view === 'marketplace' ||
+    route.view === 'department' ||
+    route.view === 'category' ||
+    (route.view === 'home' && activeSection === 'marketplace');
+
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-[#292929]/80 bg-[#050505]/88 backdrop-blur-md">
       <a
@@ -102,9 +103,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         Skip to content
       </a>
+
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8 lg:px-12">
-        {/* Brand */}
-        <div className="flex items-center gap-3">
+        {/* Brand Identity + Official PNG Cart Logo */}
+        <div className="flex items-center gap-4">
           <a
             href="/#hero"
             onClick={(e) => {
@@ -117,83 +119,83 @@ export const Navbar: React.FC<NavbarProps> = ({
             <img
               src="/logo-small.webp"
               alt="USELESS Company Private Limited logo"
-              width={36}
-              height={36}
-              className="h-9 w-9 shrink-0 object-contain"
+              width={34}
+              height={34}
+              className="h-8 w-8 shrink-0 rounded-lg object-contain sm:h-9 sm:w-9"
             />
-            <span className="font-display text-lg font-bold tracking-tight text-white">
+            <span className="whitespace-nowrap font-display text-base font-bold tracking-tight text-white sm:text-lg">
               USELESS<sup className="text-[#C5FF00]">®</sup>
             </span>
-            <span className="hidden border-l border-[#292929] pl-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#A1A1AA] lg:inline-block">
-              DEPT. OF NOTHING
-            </span>
           </a>
+        </div>
 
-          {/* Desktop Shop by Department trigger */}
+        {/* Minimal Organized Header Navigation: Shop (with categories) + 3D View + Story */}
+        <nav className="hidden items-center gap-4 md:flex lg:gap-7" aria-label="Primary">
+          {/* Organized Shop Dropdown */}
           <div
-            className="relative hidden xl:block"
-            onMouseLeave={() => setDeptDropdownOpen(false)}
+            className="relative"
+            onMouseLeave={() => setShopDropdownOpen(false)}
           >
             <button
               type="button"
-              onClick={() => setDeptDropdownOpen((prev) => !prev)}
-              onMouseEnter={() => setDeptDropdownOpen(true)}
-              className={`ml-2 inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
-                deptDropdownOpen || route.view === 'department'
-                  ? 'border-[#C5FF00] bg-[#C5FF00]/10 text-[#C5FF00]'
-                  : 'border-[#292929] bg-[#0A0A0A] text-[#A1A1AA] hover:border-white/40 hover:text-white'
+              onClick={() => {
+                void soundSystem.playClick();
+                setShopDropdownOpen((prev) => !prev);
+              }}
+              onMouseEnter={() => setShopDropdownOpen(true)}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-display text-xs font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                shopDropdownOpen || isShopActive
+                  ? 'text-[#C5FF00]'
+                  : 'text-[#A1A1AA] hover:text-white'
               }`}
             >
-              <Layers className="h-3 w-3 text-[#C5FF00]" />
-              <span>Departments (12)</span>
-              <ChevronDown className="h-3 w-3" />
+              <span>Shop</span>
+              <ChevronDown className="h-3.5 w-3.5" />
             </button>
 
             <AnimatePresence>
-              {deptDropdownOpen && (
+              {shopDropdownOpen && (
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 8 }}
-                  transition={{ duration: 0.18 }}
-                  className="absolute left-0 top-full mt-2 w-[660px] border border-[#292929] bg-[#0A0A0A]/98 p-4 shadow-2xl backdrop-blur-xl"
+                  transition={{ duration: 0.16 }}
+                  className="useless-glass absolute left-0 top-full mt-3 w-[440px] rounded-2xl p-4 shadow-2xl"
                 >
-                  <div className="mb-3 flex items-center justify-between border-b border-[#292929] pb-2">
+                  <div className="mb-3 flex items-center justify-between border-b border-[#292929] pb-2.5">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5FF00]">
-                      SHOP BY DEPARTMENT // 12 DIVISIONS
+                      SHOP CATEGORIES
                     </span>
                     <button
                       type="button"
                       onClick={() => {
-                        setDeptDropdownOpen(false);
+                        setShopDropdownOpen(false);
+                        void soundSystem.playClick();
                         onNavigate('/marketplace');
                       }}
                       className="font-mono text-[10px] uppercase tracking-[0.16em] text-white hover:text-[#C5FF00] cursor-pointer"
                     >
-                      VIEW FULL MARKETPLACE →
+                      All Products →
                     </button>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+
+                  <div className="grid grid-cols-2 gap-2">
                     {DEPARTMENTS.map((dept) => (
                       <button
                         key={dept.id}
                         type="button"
                         onClick={() => {
-                          setDeptDropdownOpen(false);
+                          setShopDropdownOpen(false);
+                          void soundSystem.playClick();
                           onNavigate(`/department/${dept.id}`);
                         }}
-                        className="group flex flex-col border border-[#292929]/70 bg-[#111111]/80 p-2.5 text-left transition-colors hover:border-[#C5FF00] cursor-pointer"
+                        className="group flex items-center justify-between rounded-xl border border-[#292929]/80 bg-[#0A0A0A]/80 px-3 py-2.5 text-left transition-colors hover:border-[#C5FF00] cursor-pointer"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[9px] text-[#A1A1AA]">
-                            {dept.code}
-                          </span>
-                          <span className="font-mono text-[9px] text-[#C5FF00]">
-                            {getProductsByDepartment(dept.id).length}
-                          </span>
-                        </div>
-                        <span className="mt-1 truncate font-display text-xs font-semibold text-white group-hover:text-[#C5FF00]">
+                        <span className="truncate font-display text-xs font-medium text-white group-hover:text-[#C5FF00]">
                           {dept.name}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#A1A1AA]">
+                          {getProductsByDepartment(dept.id).length}
                         </span>
                       </button>
                     ))}
@@ -202,26 +204,37 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </AnimatePresence>
           </div>
-        </div>
 
-        {/* Desktop Section Links */}
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+          {/* Separate 3D View Option */}
+          <button
+            type="button"
+            onClick={() => {
+              void soundSystem.playClick();
+              setShopDropdownOpen(false);
+              onNavigate('/3d-view');
+            }}
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-display text-xs font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              route.view === '3d-view'
+                ? 'text-[#C5FF00]'
+                : 'text-[#A1A1AA] hover:text-white'
+            }`}
+          >
+            <Box className="h-3.5 w-3.5 text-[#C5FF00]" />
+            <span>3D View</span>
+          </button>
+
           {SECTION_LINKS.map((link) => {
-            const isActive =
-              (route.view === 'home' && activeSection === link.id) ||
-              (link.id === 'marketplace' &&
-                (route.view === 'marketplace' ||
-                  route.view === 'department' ||
-                  route.view === 'category'));
+            const isActive = route.view === 'home' && activeSection === link.id;
             return (
               <a
                 key={link.hash}
                 href={`/${link.hash}`}
                 onClick={(e) => {
                   e.preventDefault();
+                  void soundSystem.playClick();
                   handleSectionClick(link.hash);
                 }}
-                className={`font-display text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
+                className={`shrink-0 whitespace-nowrap font-display text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
                   isActive
                     ? 'text-[#C5FF00]'
                     : 'text-[#A1A1AA] hover:text-white'
@@ -243,15 +256,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onOpenSearch();
               }}
               aria-label="Quick search (Ctrl+K)"
-              className="inline-flex items-center gap-1.5 border border-[#292929] bg-[#0A0A0A] px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A1A1AA] transition-colors hover:border-[#C5FF00]/60 hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#292929] bg-[#0A0A0A] px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A1A1AA] transition-colors hover:border-[#C5FF00]/60 hover:text-white cursor-pointer"
             >
               <Search className="h-3.5 w-3.5 text-[#C5FF00]" />
-              <span className="hidden lg:inline">SEARCH</span>
-              <kbd className="hidden border border-[#292929] px-1 py-0.2 text-[9px] text-[#A1A1AA] xl:inline">
-                ⌘K
-              </kbd>
+              <span className="hidden lg:inline">Search</span>
             </button>
           )}
+
           {SHOW_SOUND_TOGGLE && (
             <button
               type="button"
@@ -261,7 +272,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               aria-pressed={!soundState.muted}
               aria-label={soundState.muted ? 'Turn sound on' : 'Turn sound off'}
-              className={`inline-flex items-center gap-1.5 border px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 !soundState.muted
                   ? 'border-[#C5FF00]/60 bg-[#C5FF00]/10 text-[#C5FF00]'
                   : 'border-[#292929] bg-[#0A0A0A] text-[#A1A1AA] hover:border-white/40 hover:text-white'
@@ -273,16 +284,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Volume2 className="h-3.5 w-3.5" />
               )}
               <span className="hidden sm:inline">
-                {soundState.muted ? 'SOUND OFF' : 'SOUND ON'}
+                {soundState.muted ? 'OFF' : 'ON'}
               </span>
             </button>
           )}
 
           <button
             type="button"
-            onClick={() => setWishlistDrawerOpen(true)}
+            onClick={() => {
+              void soundSystem.playClick();
+              setWishlistDrawerOpen(true);
+            }}
             aria-label="Open wishlist"
-            className={`relative inline-flex items-center gap-1.5 border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+            className={`relative inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               route.view === 'wishlist'
                 ? 'border-[#C5FF00] bg-[#C5FF00]/10 text-[#C5FF00]'
                 : 'border-[#292929] bg-[#0A0A0A] text-[#A1A1AA] hover:border-[#C5FF00]/60 hover:text-white'
@@ -298,13 +312,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             type="button"
-            onClick={() => setCartDrawerOpen(true)}
+            onClick={() => {
+              void soundSystem.playClick();
+              setCartDrawerOpen(true);
+            }}
             aria-label="Open shopping cart"
-            className="inline-flex items-center gap-2 border border-[#292929] bg-[#111111] px-3.5 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:border-[#C5FF00] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#292929] bg-[#111111] px-3 py-1.5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:border-[#C5FF00] cursor-pointer"
           >
             <ShoppingBag className="h-3.5 w-3.5 text-[#C5FF00]" />
             <span className="hidden sm:inline">CART</span>
-            <span className="inline-flex h-5 min-w-5 items-center justify-center bg-[#C5FF00] px-1.5 font-mono text-[11px] font-bold text-[#050505]">
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C5FF00] px-1.5 font-mono text-[11px] font-bold text-[#050505]">
               {cartCount}
             </span>
           </button>
@@ -313,7 +330,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="inline-flex items-center justify-center border border-[#292929] bg-[#0A0A0A] p-2 text-white md:hidden cursor-pointer"
+            className="inline-flex items-center justify-center rounded-full border border-[#292929] bg-[#0A0A0A] p-2 text-white md:hidden cursor-pointer"
           >
             {mobileMenuOpen ? (
               <X className="h-4 w-4" />
@@ -331,9 +348,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="max-h-[80vh] overflow-y-auto border-t border-[#292929] bg-[#050505] md:hidden"
+            className="max-h-[82vh] overflow-y-auto border-t border-[#292929] bg-[#050505]/98 backdrop-blur-xl md:hidden"
           >
             <nav className="flex flex-col space-y-2 px-4 py-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void soundSystem.playClick();
+                  onNavigate('/3d-view');
+                }}
+                className="flex items-center gap-2 py-2 text-left font-display text-sm uppercase tracking-[0.16em] text-[#C5FF00]"
+              >
+                <Box className="h-4 w-4" />
+                3D View
+              </button>
+
               {SECTION_LINKS.map((link) => (
                 <button
                   key={link.hash}
@@ -346,17 +376,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               ))}
 
               <div className="border-t border-[#292929] pt-3">
+                <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5FF00]">
+                  SHOP BY DEPARTMENT
+                </p>
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     onNavigate('/marketplace');
                   }}
-                  className="mb-2 w-full bg-[#C5FF00] py-2 font-display text-xs font-bold uppercase tracking-[0.16em] text-[#050505]"
+                  className="mb-2.5 w-full rounded-full bg-[#C5FF00] py-2 font-display text-xs font-bold uppercase tracking-[0.16em] text-[#050505]"
                 >
-                  All 12 Departments
+                  All Products
                 </button>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   {DEPARTMENTS.map((dept) => (
                     <button
                       key={dept.id}
@@ -365,9 +398,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setMobileMenuOpen(false);
                         onNavigate(`/department/${dept.id}`);
                       }}
-                      className="truncate border border-[#292929] bg-[#0A0A0A] px-2.5 py-2 text-left font-mono text-[10px] text-[#A1A1AA] hover:border-[#C5FF00] hover:text-white"
+                      className="truncate rounded-xl border border-[#292929] bg-[#0A0A0A] px-3 py-2 text-left font-display text-xs text-white hover:border-[#C5FF00]"
                     >
-                      {dept.shortName}
+                      {dept.name}
                     </button>
                   ))}
                 </div>

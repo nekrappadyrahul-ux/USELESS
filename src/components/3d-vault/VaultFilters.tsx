@@ -47,14 +47,14 @@ export const VaultFilters: React.FC<VaultFiltersProps> = ({
 
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.18em]">
         <span className="text-[#A1A1AA]">
-          EXHIBITS ON SHELF: <strong className="text-white">{totalVisible}</strong>
+          EXHIBITS IN VIEW: <strong className="text-white">{totalVisible}</strong>
         </span>
         <span
           className={`inline-flex items-center gap-1.5 text-[#C5FF00] transition-opacity duration-500 ${
             hasInteracted ? 'opacity-45' : 'opacity-100'
           }`}
         >
-          DRAG TO WALK THE SHELF →
+          DRAG TO EXPLORE 3D VIEW →
         </span>
       </div>
     </div>

@@ -53,7 +53,7 @@ export const CartPage: React.FC<CartPageProps> = ({ onNavigate }) => {
               Your cart is full of nothing.
             </h2>
             <p className="mt-2 text-sm text-[#A1A1AA]">
-              Explore 12 departments and over 70 useless inventions to populate
+              Explore 6 departments and over 70 useless inventions to populate
               your cart.
             </p>
             <button

@@ -148,16 +148,16 @@ export const OpeningCartWord: React.FC<OpeningCartWordProps> = ({
   };
 
   useEffect(() => {
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      finishEarly();
-      return;
+    const host = hostRef.current;
+    if (!host) {
+      const t = window.setTimeout(finishEarly, 900);
+      return () => {
+        window.clearTimeout(t);
+      };
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
+      if (e.key === 'Enter' || e.key === 'Escape') {
         finishEarly();
       }
     };
@@ -170,25 +170,18 @@ export const OpeningCartWord: React.FC<OpeningCartWordProps> = ({
       );
     }, 36);
 
-    const host = hostRef.current;
-    if (!host) {
-      const t = window.setTimeout(finishEarly, 900);
-      return () => {
-        window.clearTimeout(t);
-        window.clearInterval(typeInterval);
-        window.removeEventListener('keydown', onKeyDown);
-      };
-    }
+    const wInit = Math.max(1, host.clientWidth || window.innerWidth);
+    const hInit = Math.max(1, host.clientHeight || window.innerHeight);
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isCompact,
         alpha: true,
         powerPreference: 'high-performance',
       });
     } catch {
-      const t = window.setTimeout(finishEarly, 600);
+      const t = window.setTimeout(finishEarly, 1200);
       return () => {
         window.clearTimeout(t);
         window.clearInterval(typeInterval);
@@ -196,18 +189,24 @@ export const OpeningCartWord: React.FC<OpeningCartWordProps> = ({
       };
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2));
+    renderer.setSize(wInit, hInit);
     host.appendChild(renderer.domElement);
+
+    const computeCamZ = (w: number, h: number) =>
+      Math.max(
+        9.4,
+        5.2 / (Math.tan((42 * Math.PI) / 360) * Math.max(0.32, w / h))
+      );
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       42,
-      host.clientWidth / Math.max(1, host.clientHeight),
+      wInit / hInit,
       0.1,
-      60
+      120
     );
-    camera.position.set(0, 0.1, isCompact ? 13.5 : 9.4);
+    camera.position.set(0, 0.1, computeCamZ(wInit, hInit));
 
     // Stage 1: InstancedMesh of miniature 3D carts forming "USELESS"
     const cartGeom = buildMiniCartGeometry();
@@ -263,9 +262,10 @@ export const OpeningCartWord: React.FC<OpeningCartWordProps> = ({
 
     const onResize = () => {
       if (!host) return;
-      const w = host.clientWidth;
-      const h = Math.max(1, host.clientHeight);
+      const w = host.clientWidth || window.innerWidth;
+      const h = Math.max(1, host.clientHeight || window.innerHeight);
       camera.aspect = w / h;
+      camera.position.z = computeCamZ(w, h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -383,8 +383,7 @@ export const OpeningCartWord: React.FC<OpeningCartWordProps> = ({
 
   return (
     <div
-      onClick={finishEarly}
-      className="fixed inset-0 z-30 flex cursor-pointer flex-col items-center justify-center bg-[#060606]/70 px-6 backdrop-blur-[2px]"
+      className="fixed inset-0 z-30 flex flex-col items-center justify-center bg-[#060606]/70 px-6 backdrop-blur-[2px]"
       role="region"
       aria-label="Opening Mini-Cart Wordmark Sequence"
     >

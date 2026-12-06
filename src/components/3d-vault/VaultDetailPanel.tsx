@@ -56,7 +56,7 @@ export const VaultDetailPanel: React.FC<VaultDetailPanelProps> = ({
             className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C5FF00] transition-colors hover:text-white cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>← BACK TO THE SHELF</span>
+            <span>← BACK TO 3D VIEW</span>
           </button>
 
           <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#A1A1AA]">

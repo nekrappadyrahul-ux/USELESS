@@ -1,4 +1,4 @@
-import { DEPARTMENTS } from './departments';
+import { DEPARTMENTS, getDepartmentById, resolveDepartmentId } from './departments';
 import { GENERATED_ITEMS, GeneratedRealItem } from './items.generated';
 import {
   ModelGeometryType,
@@ -2318,8 +2318,19 @@ const EXTRA_RAW: RawExtraProduct[] = [
 
 const DEPT_MAP = new Map(DEPARTMENTS.map((d) => [d.id, d]));
 
+function getResolvedDept(rawDeptId: string, productId?: string) {
+  if (
+    productId &&
+    ['USL-014', 'USL-016', 'USL-017', 'USL-018', 'USL-019'].includes(productId)
+  ) {
+    return DEPT_MAP.get('mobile-accessories')!;
+  }
+  const resolvedId = resolveDepartmentId(rawDeptId);
+  return getDepartmentById(resolvedId) ?? DEPARTMENTS[0];
+}
+
 function buildExtraProduct(raw: RawExtraProduct): Product {
-  const dept = DEPT_MAP.get(raw.departmentId)!;
+  const dept = getResolvedDept(raw.departmentId, raw.id);
   const slug = raw.name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -2345,7 +2356,7 @@ function buildExtraProduct(raw: RawExtraProduct): Product {
     description: raw.description,
     fullDescription: raw.fullDescription,
     collection: raw.collection,
-    departmentId: raw.departmentId,
+    departmentId: dept.id,
     departmentName: dept.name,
     category: raw.category,
     subcategory: raw.subcategory,
@@ -2387,7 +2398,7 @@ const REAL_CATEGORY_MAP: Record<string, CategoryType> = {
 };
 
 function buildRealItem(item: GeneratedRealItem): Product {
-  const dept = DEPT_MAP.get(item.departmentId);
+  const dept = getResolvedDept(item.departmentId, item.id);
   const modelType = REAL_MODEL_MAP[item.id] ?? 'monolith-gadget';
   const featureLines = item.description
     .split('\n')
@@ -2414,8 +2425,8 @@ function buildRealItem(item: GeneratedRealItem): Product {
       item.premium || item.id === 'P3' || item.id === 'P6'
         ? 'Impossible Inventions'
         : 'Original Useless Products',
-    departmentId: item.departmentId,
-    departmentName: dept?.name ?? item.category,
+    departmentId: dept.id,
+    departmentName: dept.name,
     category: REAL_CATEGORY_MAP[item.id] ?? 'Everyday Paradox',
     subcategory: item.subcategory,
     productType: item.premium ? 'Impossible Invention' : 'Paradox Hardware',
@@ -2443,13 +2454,14 @@ const builtRealItems: Product[] = [...GENERATED_ITEMS]
   .map(buildRealItem);
 
 const builtFlagships: Product[] = FLAGSHIP_RAW.map((item) => {
-  const dept = DEPT_MAP.get(item.departmentId)!;
+  const dept = getResolvedDept(item.departmentId, item.id);
   return {
     ...item,
+    departmentId: dept.id,
     departmentName: dept.name,
     experienceConfig: getProductExperienceConfig({
       id: item.id,
-      departmentId: item.departmentId,
+      departmentId: dept.id,
       modelType: item.modelType,
       image: item.image,
     }),
@@ -2476,12 +2488,35 @@ export const PRODUCTS: Product[] = ALL_RAW_LIST.map((product) => {
   };
 });
 
+export const PREMIUM_CURATED_IDS: string[] = [
+  'P1', // Premium Glass (Single Lens Glass™)
+  'P2', // Pedal-Powered Wheelchair
+  'P3', // Roadside Air Conditioner
+  'P4', // Wheeled Crutches (Wheel)
+  'P5', // The Serpentine (Bed)
+  'P6', // Useless 360° Plate Fan™ (Fan)
+  'USL-001', // Bottle Silence
+  'USL-002', // Invisible Umbrella
+  'USL-004', // Unfinished Notebook
+  'USL-010', // Refill Pen
+  'USL-012', // Infinity Carry Bag
+  'USL-014', // Dual Connection (Reverse-Charging Adapter)
+  'USL-013', // Dual Telescope
+];
+
+export const PREMIUM_PRODUCTS: Product[] = PREMIUM_CURATED_IDS.map((id) =>
+  PRODUCTS.find((p) => p.id === id)
+).filter((p): p is Product => Boolean(p));
+
 export function getProductById(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id.toLowerCase() === id.toLowerCase());
 }
 
 export function getProductsByDepartment(departmentId: string): Product[] {
-  return PRODUCTS.filter((p) => p.departmentId === departmentId);
+  const resolved = resolveDepartmentId(departmentId);
+  return PRODUCTS.filter(
+    (p) => p.departmentId === departmentId || p.departmentId === resolved
+  );
 }
 
 export function formatINR(amount: number): string {
